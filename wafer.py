@@ -26,9 +26,18 @@ def plot_wafer(mask, fails, title="Random defects"):
     plt.axis("off")
     plt.show()
 
+def edge_ring_defects(x, y, mask, seed=42):
+    r = np.sqrt(x**2 + y**2)
+    # Create a ring of defects near the edge of the wafer
+    edge_mask = (r > 0.6) & mask
+    prob = np.where(edge_mask, 0.4, 0.02)
+    rng = np.random.default_rng(seed)
+    fails = (rng.random(mask.shape) < prob) & mask
+    return fails, "etch_nonuniformity"
+
 
 if __name__ == "__main__":
     x, y, mask = make_wafer()
-    fails = random_defects(mask)
-    print("Yield:", 1 - fails.sum() / mask.sum())
-    plot_wafer(mask, fails)
+fails, cause = edge_ring_defects(x, y, mask)
+print("Cause:", cause, "| Yield:", 1 - fails.sum() / mask.sum())
+plot_wafer(mask, fails, title=f"Edge ring ({cause})")
