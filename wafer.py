@@ -26,18 +26,29 @@ def plot_wafer(mask, fails, title="Random defects"):
     plt.axis("off")
     plt.show()
 
+def sample_fails(prob, mask, seed):
+    rng = np.random.default_rng(seed)
+    return (rng.random(mask.shape) < prob) & mask
+
 def edge_ring_defects(x, y, mask, seed=42):
     r = np.sqrt(x**2 + y**2)
     # Create a ring of defects near the edge of the wafer
-    edge_mask = (r > 0.6) & mask
+    edge_mask = (r > 0.85) & mask
     prob = np.where(edge_mask, 0.4, 0.02)
-    rng = np.random.default_rng(seed)
-    fails = (rng.random(mask.shape) < prob) & mask
+    fails = sample_fails(prob, mask, seed)
     return fails, "etch_nonuniformity"
+    
+def center_defects(x, y, mask, seed=42):
+    r = np.sqrt(x**2 + y**2)
+    # Concentrate defects in the center of the wafer
+    center_mask = (r < 0.3) & mask
+    prob = np.where(center_mask, 0.4, 0.02)
+    fails = sample_fails(prob, mask, seed)
+    return fails, "spin_coat_nonuniformity"
 
 
 if __name__ == "__main__":
     x, y, mask = make_wafer()
-fails, cause = edge_ring_defects(x, y, mask)
-print("Cause:", cause, "| Yield:", 1 - fails.sum() / mask.sum())
-plot_wafer(mask, fails, title=f"Edge ring ({cause})")
+    fails, cause = center_defects(x, y, mask)
+    print("Cause:", cause, "| Yield:", 1 - fails.sum() / mask.sum())
+    plot_wafer(mask, fails, title=f"Center ({cause})")
