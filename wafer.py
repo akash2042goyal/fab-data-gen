@@ -12,10 +12,8 @@ def make_wafer(n=40):
 
 def random_defects(x, y, mask, defect_density=0.05, seed=42):
     """Mark die as failed at random (Poisson-like, no clustering)."""
-    rng = np.random.default_rng(seed)
-    fails = rng.random(mask.shape) < defect_density
-    return fails & mask, "random_particles"
-
+    fails = sample_fails(defect_density, mask, seed)
+    return fails, "random_particles"
 
 def plot_wafer(mask, fails, title="Random defects"):
     img = np.full(mask.shape, np.nan)
@@ -52,8 +50,21 @@ def scratch_defects(x, y, mask, seed=42):
     fails = sample_fails(prob, mask, seed)
     return fails, "cmp_scratch"
 
-if __name__ == "__main__":
+def generate_dataset(n_per_class=100):
     x, y, mask = make_wafer()
-    fails, cause = random_defects(x, y, mask)
-    print("Cause:", cause, "| Yield:", 1 - fails.sum() / mask.sum())
-    plot_wafer(mask, fails, title=f"Center ({cause})")
+    patterns = [random_defects, edge_ring_defects, center_defects, scratch_defects]
+    maps = []
+    labels = []
+    for pattern in patterns:
+        for i in range(n_per_class):
+            fails, label = pattern(x, y, mask, seed=i)
+            maps.append(fails)
+            labels.append(label)
+    return np.stack(maps), labels, mask
+
+if __name__ == "__main__":
+    maps, labels, mask = generate_dataset()
+    print(maps.shape, len(labels))
+    for name in sorted(set(labels)):
+        idx = [i for i, l in enumerate(labels) if l == name]
+        print(name, "mean yield:", 1 - maps[idx].sum() / (len(idx) * mask.sum()))
