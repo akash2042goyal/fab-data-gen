@@ -38,9 +38,10 @@ def edge_ring_defects(x, y, mask, seed=42):
     return fails, "etch_nonuniformity"
     
 def center_defects(x, y, mask, seed=42):
+    rng = np.random.default_rng(seed)
+    rad = rng.uniform(0.15, 0.4)
     r = np.sqrt(x**2 + y**2)
-    # Concentrate defects in the center of the wafer
-    center_mask = (r < 0.3) & mask
+    center_mask = (r < rad) & mask
     prob = np.where(center_mask, 0.4, 0.02)
     fails = sample_fails(prob, mask, seed)
     return fails, "spin_coat_nonuniformity"
@@ -71,5 +72,5 @@ def generate_dataset(n_per_class=100):
 if __name__ == "__main__":
     x, y, mask = make_wafer()
     for s in range(5):
-        fails, cause = edge_ring_defects(x, y, mask, seed=s)
+        fails, cause = center_defects(x, y, mask, seed=s)
         plot_wafer(mask, fails, title=f"{cause} seed={s}")
