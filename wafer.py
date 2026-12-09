@@ -46,6 +46,11 @@ def center_defects(x, y, mask, seed=42):
     fails = sample_fails(prob, mask, seed)
     return fails, "spin_coat_nonuniformity"
 
+def scratch_defects(x, y, mask, seed=42):
+    scratch_mask = np.abs(y - 0.5 * x) < 0.05
+    prob = np.where(scratch_mask, 0.9, 0.02)
+    fails = sample_fails(prob, mask, seed)
+    return fails, "cmp_scratch"
 
 if __name__ == "__main__":
     x, y, mask = make_wafer()
