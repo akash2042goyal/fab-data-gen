@@ -29,9 +29,10 @@ def sample_fails(prob, mask, seed):
     return (rng.random(mask.shape) < prob) & mask
 
 def edge_ring_defects(x, y, mask, seed=42):
+    rng = np.random.default_rng(seed)
+    inner = rng.uniform(0.75, 0.92)
     r = np.sqrt(x**2 + y**2)
-    # Create a ring of defects near the edge of the wafer
-    edge_mask = (r > 0.85) & mask
+    edge_mask = (r > inner) & mask
     prob = np.where(edge_mask, 0.4, 0.02)
     fails = sample_fails(prob, mask, seed)
     return fails, "etch_nonuniformity"
@@ -70,5 +71,5 @@ def generate_dataset(n_per_class=100):
 if __name__ == "__main__":
     x, y, mask = make_wafer()
     for s in range(5):
-        fails, cause = scratch_defects(x, y, mask, seed=s)
+        fails, cause = edge_ring_defects(x, y, mask, seed=s)
         plot_wafer(mask, fails, title=f"{cause} seed={s}")
