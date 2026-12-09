@@ -45,7 +45,12 @@ def center_defects(x, y, mask, seed=42):
     return fails, "spin_coat_nonuniformity"
 
 def scratch_defects(x, y, mask, seed=42):
-    scratch_mask = np.abs(y - 0.5 * x) < 0.05
+    rng = np.random.default_rng(seed)
+    slope = rng.uniform(-2, 2)
+    offset = rng.uniform(-0.5, 0.5)
+    width = rng.uniform(0.03, 0.08)
+    dist = np.abs(y - slope * x - offset) / np.sqrt(1 + slope**2)
+    scratch_mask = dist < width
     prob = np.where(scratch_mask, 0.9, 0.02)
     fails = sample_fails(prob, mask, seed)
     return fails, "cmp_scratch"
@@ -63,8 +68,7 @@ def generate_dataset(n_per_class=100):
     return np.stack(maps), labels, mask
 
 if __name__ == "__main__":
-    maps, labels, mask = generate_dataset()
-    print(maps.shape, len(labels))
-    for name in sorted(set(labels)):
-        idx = [i for i, l in enumerate(labels) if l == name]
-        print(name, "mean yield:", 1 - maps[idx].sum() / (len(idx) * mask.sum()))
+    x, y, mask = make_wafer()
+    for s in range(5):
+        fails, cause = scratch_defects(x, y, mask, seed=s)
+        plot_wafer(mask, fails, title=f"{cause} seed={s}")
