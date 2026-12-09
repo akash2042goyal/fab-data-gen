@@ -10,11 +10,11 @@ def make_wafer(n=40):
     return x, y, mask
 
 
-def random_defects(mask, defect_density=0.05, seed=42):
+def random_defects(x, y, mask, defect_density=0.05, seed=42):
     """Mark die as failed at random (Poisson-like, no clustering)."""
     rng = np.random.default_rng(seed)
     fails = rng.random(mask.shape) < defect_density
-    return fails & mask
+    return fails & mask, "random_particles"
 
 
 def plot_wafer(mask, fails, title="Random defects"):
@@ -54,6 +54,6 @@ def scratch_defects(x, y, mask, seed=42):
 
 if __name__ == "__main__":
     x, y, mask = make_wafer()
-    fails, cause = center_defects(x, y, mask)
+    fails, cause = random_defects(x, y, mask)
     print("Cause:", cause, "| Yield:", 1 - fails.sum() / mask.sum())
     plot_wafer(mask, fails, title=f"Center ({cause})")
