@@ -33,12 +33,12 @@ def test_params_match_wafers():
 def test_random_yield_range():
     maps, labels, mask, params = generate_dataset(n_per_class=50)
     y = class_yield(maps, labels, mask, "random_particles")
-    assert 0.93 < y < 0.97
+    assert 0.45 < class_yield(maps, labels, mask, "random_particles") < 0.65
 
 def test_center_yield_range():
     maps, labels, mask, params = generate_dataset(n_per_class=50)
     y = class_yield(maps, labels, mask, "spin_coat_nonuniformity")
-    assert 0.90 < y < 0.99
+    assert 0.65 < y < 0.90
 
 def test_scratch_yield_range():
     maps, labels, mask, params = generate_dataset(n_per_class=50)

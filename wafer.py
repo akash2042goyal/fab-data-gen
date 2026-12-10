@@ -10,8 +10,10 @@ def make_wafer(n=40):
     return x, y, mask
 
 
-def random_defects(x, y, mask, defect_density=0.05, seed=42):
-    """Mark die as failed at random (Poisson-like, no clustering)."""
+def random_defects(x, y, mask, seed=42):
+    """Mark die as failed at random, with a wafer-to-wafer failure rate."""
+    rng = np.random.default_rng(seed)
+    defect_density = rng.uniform(0.25, 0.65)
     fails = sample_fails(defect_density, mask, seed)
     return fails, "random_particles", {"defect_density": defect_density}
 
@@ -40,14 +42,15 @@ def edge_ring_defects(x, y, mask, seed=42):
     
 def center_defects(x, y, mask, seed=42):
     rng = np.random.default_rng(seed)
-    rad = rng.uniform(0.15, 0.4)
-    p_center = rng.uniform(0.25, 0.6)
+    rad = rng.uniform(0.25, 0.55)
+    p_center = rng.uniform(0.5, 0.95)
+    bg = rng.uniform(0.05, 0.2)
     cx, cy = rng.uniform(-0.2, 0.2, size=2)
     d = np.sqrt((x - cx)**2 + (y - cy)**2)
     center_mask = (d < rad) & mask
-    prob = np.where(center_mask, p_center, 0.02)
+    prob = np.where(center_mask, p_center, bg)
     fails = sample_fails(prob, mask, seed)
-    return fails, "spin_coat_nonuniformity", {"rad": rad, "p_center": p_center, "cx": cx, "cy": cy}
+    return fails, "spin_coat_nonuniformity", {"rad": rad, "p_center": p_center, "bg": bg, "cx": cx, "cy": cy}
 
 def scratch_defects(x, y, mask, seed=42):
     rng = np.random.default_rng(seed)

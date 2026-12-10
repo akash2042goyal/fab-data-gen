@@ -60,3 +60,11 @@ for ax, (rl, sl) in zip(axes.ravel(), pairs):
 plt.tight_layout()
 plt.savefig("real_vs_synthetic.png", dpi=150)
 plt.show()
+
+def wafer_fail_rate(m):
+    valid = m > 0
+    return (m[valid] == 2).mean()
+
+for label in ["Random", "Edge-Ring", "Center", "Scratch"]:
+    rates = [wafer_fail_rate(m) for m in rmaps[rlabels == label]]
+    print(label, np.round(np.percentile(rates, [10, 50, 90]), 2))
