@@ -1,6 +1,11 @@
 import numpy as np
 from wafer import generate_dataset
 
+def class_yield(maps, labels, mask, name):
+    sel = np.array(labels) == name
+    failed = maps[sel].sum()
+    total = sel.sum() * mask.sum()
+    return 1 - failed / total
 
 def test_shape_and_counts():
     maps, labels, mask, params = generate_dataset(n_per_class=10)
@@ -24,3 +29,18 @@ def test_edge_ring_yield_range():
 def test_params_match_wafers():
     maps, labels, mask, params = generate_dataset(n_per_class=10)
     assert len(params) == len(maps)
+
+def test_random_yield_range():
+    maps, labels, mask, params = generate_dataset(n_per_class=50)
+    y = class_yield(maps, labels, mask, "random_particles")
+    assert 0.93 < y < 0.97
+
+def test_center_yield_range():
+    maps, labels, mask, params = generate_dataset(n_per_class=50)
+    y = class_yield(maps, labels, mask, "spin_coat_nonuniformity")
+    assert 0.90 < y < 0.99
+
+def test_scratch_yield_range():
+    maps, labels, mask, params = generate_dataset(n_per_class=50)
+    y = class_yield(maps, labels, mask, "cmp_scratch")
+    assert 0.90 < y < 0.99
