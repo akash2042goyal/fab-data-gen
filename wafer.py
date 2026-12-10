@@ -62,9 +62,9 @@ def generate_dataset(n_per_class=100):
     patterns = [random_defects, edge_ring_defects, center_defects, scratch_defects]
     maps = []
     labels = []
-    for pattern in patterns:
+    for k, pattern in enumerate(patterns):
         for i in range(n_per_class):
-            fails, label = pattern(x, y, mask, seed=i)
+            fails, label = pattern(x, y, mask, seed=k * 1000 + i)
             maps.append(fails)
             labels.append(label)
     return np.stack(maps), labels, mask
@@ -75,3 +75,4 @@ if __name__ == "__main__":
     for name in sorted(set(labels)):
         idx = [i for i, l in enumerate(labels) if l == name]
         print(name, "mean yield:", 1 - maps[idx].sum() / (len(idx) * mask.sum()))
+    np.savez_compressed("wafers.npz", maps=maps, labels=labels, mask=mask)    
