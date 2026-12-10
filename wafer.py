@@ -31,9 +31,10 @@ def sample_fails(prob, mask, seed):
 def edge_ring_defects(x, y, mask, seed=42):
     rng = np.random.default_rng(seed)
     inner = rng.uniform(0.75, 0.92)
+    p_ring = rng.uniform(0.25, 0.6)
     r = np.sqrt(x**2 + y**2)
     edge_mask = (r > inner) & mask
-    prob = np.where(edge_mask, 0.4, 0.02)
+    prob = np.where(edge_mask, p_ring, 0.02)
     fails = sample_fails(prob, mask, seed)
     return fails, "etch_nonuniformity"
     
@@ -75,4 +76,4 @@ if __name__ == "__main__":
     for name in sorted(set(labels)):
         idx = [i for i, l in enumerate(labels) if l == name]
         print(name, "mean yield:", 1 - maps[idx].sum() / (len(idx) * mask.sum()))
-    np.savez_compressed("wafers.npz", maps=maps, labels=labels, mask=mask)    
+    np.savez_compressed("wafers.npz", maps=maps, labels=labels, mask=mask)   
