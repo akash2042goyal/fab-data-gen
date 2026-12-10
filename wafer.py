@@ -41,9 +41,11 @@ def edge_ring_defects(x, y, mask, seed=42):
 def center_defects(x, y, mask, seed=42):
     rng = np.random.default_rng(seed)
     rad = rng.uniform(0.15, 0.4)
-    r = np.sqrt(x**2 + y**2)
-    center_mask = (r < rad) & mask
-    prob = np.where(center_mask, 0.4, 0.02)
+    p_center = rng.uniform(0.25, 0.6)
+    cx, cy = rng.uniform(-0.2, 0.2, size=2)
+    d = np.sqrt((x - cx)**2 + (y - cy)**2)
+    center_mask = (d < rad) & mask
+    prob = np.where(center_mask, p_center, 0.02)
     fails = sample_fails(prob, mask, seed)
     return fails, "spin_coat_nonuniformity"
 
