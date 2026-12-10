@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-
+import json
 
 def make_wafer(n=40):
     """Square grid of die positions with a circular wafer mask."""
@@ -13,7 +13,7 @@ def make_wafer(n=40):
 def random_defects(x, y, mask, defect_density=0.05, seed=42):
     """Mark die as failed at random (Poisson-like, no clustering)."""
     fails = sample_fails(defect_density, mask, seed)
-    return fails, "random_particles"
+    return fails, "random_particles", {"defect_density": defect_density}
 
 def plot_wafer(mask, fails, title="Random defects"):
     img = np.full(mask.shape, np.nan)
@@ -36,7 +36,7 @@ def edge_ring_defects(x, y, mask, seed=42):
     edge_mask = (r > inner) & mask
     prob = np.where(edge_mask, p_ring, 0.02)
     fails = sample_fails(prob, mask, seed)
-    return fails, "etch_nonuniformity"
+    return fails, "etch_nonuniformity", {"inner": inner, "p_ring": p_ring}
     
 def center_defects(x, y, mask, seed=42):
     rng = np.random.default_rng(seed)
@@ -47,7 +47,7 @@ def center_defects(x, y, mask, seed=42):
     center_mask = (d < rad) & mask
     prob = np.where(center_mask, p_center, 0.02)
     fails = sample_fails(prob, mask, seed)
-    return fails, "spin_coat_nonuniformity"
+    return fails, "spin_coat_nonuniformity", {"rad": rad, "p_center": p_center, "cx": cx, "cy": cy}
 
 def scratch_defects(x, y, mask, seed=42):
     rng = np.random.default_rng(seed)
@@ -58,24 +58,28 @@ def scratch_defects(x, y, mask, seed=42):
     scratch_mask = dist < width
     prob = np.where(scratch_mask, 0.9, 0.02)
     fails = sample_fails(prob, mask, seed)
-    return fails, "cmp_scratch"
+    return fails, "cmp_scratch", {"slope": slope, "offset": offset, "width": width}
 
 def generate_dataset(n_per_class=100):
     x, y, mask = make_wafer()
     patterns = [random_defects, edge_ring_defects, center_defects, scratch_defects]
     maps = []
     labels = []
+    params_list = []
     for k, pattern in enumerate(patterns):
         for i in range(n_per_class):
-            fails, label = pattern(x, y, mask, seed=k * 1000 + i)
+            fails, label, params = pattern(x, y, mask, seed=k * 1000 + i)
             maps.append(fails)
             labels.append(label)
-    return np.stack(maps), labels, mask
+            params_list.append(params)
+    return np.stack(maps), labels, mask, params_list
 
 if __name__ == "__main__":
-    maps, labels, mask = generate_dataset()
+    maps, labels, mask, params_list = generate_dataset()
     print(maps.shape, len(labels))
     for name in sorted(set(labels)):
         idx = [i for i, l in enumerate(labels) if l == name]
         print(name, "mean yield:", 1 - maps[idx].sum() / (len(idx) * mask.sum()))
-    np.savez_compressed("wafers.npz", maps=maps, labels=labels, mask=mask)   
+    np.savez_compressed("wafers.npz", maps=maps, labels=labels, mask=mask)
+    with open("params.json", "w") as f:
+        json.dump(params_list, f)   
