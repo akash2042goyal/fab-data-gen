@@ -32,14 +32,15 @@ def sample_fails(prob, mask, seed):
 
 def edge_ring_defects(x, y, mask, seed=42):
     rng = np.random.default_rng(seed)
-    inner = rng.uniform(0.75, 0.92)
-    p_ring = rng.uniform(0.25, 0.6)
+    inner = rng.uniform(0.88, 0.95)
+    p_ring = rng.uniform(0.35, 0.75)
+    bg = rng.uniform(0.03, 0.08)
     r = np.sqrt(x**2 + y**2)
     edge_mask = (r > inner) & mask
-    prob = np.where(edge_mask, p_ring, 0.02)
+    prob = np.where(edge_mask, p_ring, bg)
     fails = sample_fails(prob, mask, seed)
-    return fails, "etch_nonuniformity", {"inner": inner, "p_ring": p_ring}
-    
+    return fails, "etch_nonuniformity", {"inner": inner, "p_ring": p_ring, "bg": bg}
+
 def center_defects(x, y, mask, seed=42):
     rng = np.random.default_rng(seed)
     rad = rng.uniform(0.18, 0.40)
