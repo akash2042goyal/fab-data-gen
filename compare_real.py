@@ -32,7 +32,7 @@ def mean_real_profile(label):
     profiles = []
     for m in rmaps[rlabels == label]:
         valid = m > 0
-        fail = m == 2            # failed die in this real wafer
+        fail = m == 2           
         profiles.append(radial_profile(fail, valid))
     return np.nanmean(profiles, axis=0)
 
@@ -40,7 +40,7 @@ def mean_real_profile(label):
 def mean_syn_profile(label):
     profiles = []
     for f in smaps[slabels == label]:
-        profiles.append(radial_profile( f, smask))   # fail map, then valid die
+        profiles.append(radial_profile( f, smask))  
     return np.nanmean(profiles, axis=0)
 
 print(np.round(mean_real_profile("Edge-Ring"), 2))
