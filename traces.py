@@ -28,10 +28,15 @@ def scratch_trace(seed, offset):
     trace[pos:pos + 5] += 0.5   
     return trace
 
+def random_trace(seed, defect_density):
+    rng = np.random.default_rng(seed + 10_000)
+    extra = rng.normal(0, 0.3 * defect_density, T)
+    return baseline_trace(seed) + extra
+
 if __name__ == "__main__":
-    for off in [-0.4, 0.0, 0.4]:
-        plt.plot(scratch_trace(0, off), label=f"offset {off}")
+    for d in [0.25, 0.45, 0.65]:
+        plt.plot(random_trace(0, d), label=f"density {d}")
     plt.plot(baseline_trace(0), "k--", label="normal")
     plt.legend()
-    plt.title("Scratch spike vs normal")
+    plt.title("Random noise bursts vs normal")
     plt.show()
