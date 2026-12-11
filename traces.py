@@ -22,10 +22,16 @@ def spin_trace(seed, p_center):
     wobble = 0.15 * p_center * np.sin(8 * 2 * np.pi * t / T)    
     return base + wobble
 
+def scratch_trace(seed, offset):
+    trace = baseline_trace(seed)
+    pos = int(100 + 80 * offset)         
+    trace[pos:pos + 5] += 0.5   
+    return trace
+
 if __name__ == "__main__":
-    for p in [0.5, 0.75, 0.95]:
-        plt.plot(spin_trace(0, p), label=f"p_center {p}")
+    for off in [-0.4, 0.0, 0.4]:
+        plt.plot(scratch_trace(0, off), label=f"offset {off}")
     plt.plot(baseline_trace(0), "k--", label="normal")
     plt.legend()
-    plt.title("Spin-coat wobble vs normal")
+    plt.title("Scratch spike vs normal")
     plt.show()
