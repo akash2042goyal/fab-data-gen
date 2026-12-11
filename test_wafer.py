@@ -59,3 +59,9 @@ def test_params_keys_match_class():
     maps, labels, mask, params = generate_dataset(n_per_class=10)
     for label, p in zip(labels, params):
         assert set(p.keys()) == EXPECTED_KEYS[label]
+
+def test_scratch_trace_has_spike():
+    maps, labels, mask, params = generate_dataset(n_per_class=5)
+    i = labels.index("cmp_scratch")
+    trace = make_trace(labels[i], params[i], seed=i)
+    assert trace.max() > trace.mean() + 2 * trace.std()
