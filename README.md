@@ -49,6 +49,33 @@ from wafer import generate_dataset
 
 maps, labels, mask = generate_dataset(n_per_class=500)
 ```
+## Sensor traces
+
+Each wafer also has a 200-sample sensor trace (think chamber pressure or motor current during the process step). The trace signature depends on the wafer's cause and is scaled by that wafer's own parameters, so a trace carries both the cause and its severity.
+
+| Cause | Trace signature | Scaled by |
+|---|---|---|
+| `etch_nonuniformity` | Slow upward drift over the run | `p_ring` |
+| `spin_coat_nonuniformity` | Periodic wobble (8 cycles) | `p_center` |
+| `cmp_scratch` | Short sharp spike at a position set by the scratch offset | `offset` |
+| `random_particles` | Extra noise | `defect_density` |
+
+These signatures are modeling assumptions chosen to be plausible, not measurements from real tools, because public fab trace data does not exist. Mild faults (for example a weak etch drift) are deliberately hard to separate from a normal trace by eye.
+
+Generate and load the traces:
+
+```bash
+python traces.py   # writes traces.npz
+```
+
+```python
+t = np.load("traces.npz")
+traces = t["traces"]   # shape (400, 200), same order as the wafer maps
+labels = t["labels"]
+```
+
+Trace seeds are not shared with the wafer-map seeds, so a trace and a map are linked by their wafer's parameters, not by one common random seed.
+
 ## Validation against real data
 
 The generator was compared against a sample of 1,200 real wafers from the public WM-811K dataset (300 each of Edge-Ring, Center, Scratch and Random), resized to 40x40. Pattern parameters were tuned so that both the overall failure rate and the radial failure profile (failure rate by distance from the wafer center) land close to the real wafers.
@@ -75,12 +102,15 @@ This is a calibration to overall failure rate and radial shape, not a proof that
 
 ## Files
 
+- `traces.py`: sensor-trace generator 
+- `compare_real.py`: compares synthetic and real WM-811K wafers
+- `sample_real.py`: samples WM-811K for the comparison
 - `wafer.py`: wafer grid, the four defect patterns and the dataset generator
 - `check_dataset.py`: loads the saved dataset and plots one wafer per class
 
 ## Status
 
-Work in progress. Planned next: a post-maintenance recovery simulator that compares run-to-run control strategies, and sensor-trace data with injected faults.
+Work in progress. Wafer maps, validation against real data and sensor traces are done. Planned next: a post-maintenance recovery simulator that compares run-to-run control strategies.
 
 ## Author
 
