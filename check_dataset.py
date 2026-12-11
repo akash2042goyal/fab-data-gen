@@ -20,4 +20,5 @@ for ax, name in zip(axes, names):
     ax.imshow(img, cmap="coolwarm", vmin=1, vmax=2)
     ax.set_title(name, fontsize=8)
     ax.axis("off")
+plt.savefig("samples.png", dpi=150, bbox_inches="tight")
 plt.show()
