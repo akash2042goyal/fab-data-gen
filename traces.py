@@ -33,10 +33,20 @@ def random_trace(seed, defect_density):
     extra = rng.normal(0, 0.3 * defect_density, T)
     return baseline_trace(seed) + extra
 
+def make_trace(label, params, seed):
+    if label == "etch_nonuniformity":
+        return etch_trace(seed, params["p_ring"])
+    if label == "spin_coat_nonuniformity":
+        return spin_trace(seed, params["p_center"])
+    if label == "cmp_scratch":
+        return scratch_trace(seed, params["offset"])
+    if label == "random_particles":
+        return random_trace(seed, params["defect_density"])
+    raise ValueError(f"unknown label: {label}")
+
 if __name__ == "__main__":
-    for d in [0.25, 0.45, 0.65]:
-        plt.plot(random_trace(0, d), label=f"density {d}")
-    plt.plot(baseline_trace(0), "k--", label="normal")
-    plt.legend()
-    plt.title("Random noise bursts vs normal")
-    plt.show()
+    from wafer import generate_dataset
+    maps, labels, mask, params = generate_dataset()
+    traces = np.stack([make_trace(l, p, seed=i) for i, (l, p) in enumerate(zip(labels, params))])
+    print(traces.shape)
+    np.savez_compressed("traces.npz", traces=traces, labels=labels)
