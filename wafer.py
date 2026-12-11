@@ -42,7 +42,7 @@ def edge_ring_defects(x, y, mask, seed=42):
     
 def center_defects(x, y, mask, seed=42):
     rng = np.random.default_rng(seed)
-    rad = rng.uniform(0.25, 0.55)
+    rad = rng.uniform(0.18, 0.40)
     p_center = rng.uniform(0.5, 0.95)
     bg = rng.uniform(0.05, 0.2)
     cx, cy = rng.uniform(-0.2, 0.2, size=2)
