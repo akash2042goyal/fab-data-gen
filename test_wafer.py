@@ -1,5 +1,12 @@
 import numpy as np
+from traces import make_trace
 from wafer import generate_dataset
+
+def test_traces_match_wafers():
+    maps, labels, mask, params = generate_dataset(n_per_class=5)
+    traces = [make_trace(l, p, seed=i) for i, (l, p) in enumerate(zip(labels, params))]
+    assert len(traces) == len(maps)
+    assert all(t.shape == (200,) for t in traces)
 
 def class_yield(maps, labels, mask, name):
     sel = np.array(labels) == name
