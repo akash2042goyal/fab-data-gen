@@ -7,6 +7,13 @@ def class_yield(maps, labels, mask, name):
     total = sel.sum() * mask.sum()
     return 1 - failed / total
 
+EXPECTED_KEYS = {
+    "random_particles": {"defect_density"},
+    "etch_nonuniformity": {"inner", "p_ring", "bg"},
+    "spin_coat_nonuniformity": {"rad", "p_center", "bg", "cx", "cy"},
+    "cmp_scratch": {"slope", "offset", "width"},
+}
+
 def test_shape_and_counts():
     maps, labels, mask, params = generate_dataset(n_per_class=10)
     assert maps.shape == (40, 40, 40)
@@ -19,12 +26,8 @@ def test_no_failures_outside_wafer():
 
 def test_edge_ring_yield_range():
     maps, labels, mask, params = generate_dataset(n_per_class=50)
-    labels = np.array(labels)
-    sel = labels == "etch_nonuniformity"
-    failed = maps[sel].sum()
-    total = sel.sum() * mask.sum()
-    yield_ = 1 - failed / total
-    assert 0.8 < yield_ < 0.95
+    y = class_yield(maps, labels, mask, "etch_nonuniformity")
+    assert 0.8 < y < 0.95
 
 def test_params_match_wafers():
     maps, labels, mask, params = generate_dataset(n_per_class=10)
@@ -33,7 +36,7 @@ def test_params_match_wafers():
 def test_random_yield_range():
     maps, labels, mask, params = generate_dataset(n_per_class=50)
     y = class_yield(maps, labels, mask, "random_particles")
-    assert 0.45 < class_yield(maps, labels, mask, "random_particles") < 0.65
+    assert 0.45 < y < 0.65
 
 def test_center_yield_range():
     maps, labels, mask, params = generate_dataset(n_per_class=50)
@@ -44,3 +47,8 @@ def test_scratch_yield_range():
     maps, labels, mask, params = generate_dataset(n_per_class=50)
     y = class_yield(maps, labels, mask, "cmp_scratch")
     assert 0.90 < y < 0.99
+
+def test_params_keys_match_class():
+    maps, labels, mask, params = generate_dataset(n_per_class=10)
+    for label, p in zip(labels, params):
+        assert set(p.keys()) == EXPECTED_KEYS[label]
