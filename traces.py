@@ -7,8 +7,13 @@ T = 200  # samples per trace
 def baseline_trace(seed, noise=0.03):
     rng = np.random.default_rng(seed)
     t = np.arange(T)
-    ramp = np.minimum(t / 20, 1.0)  
-    return ramp + rng.normal(0, noise, T)  
+    level = rng.normal(1.0, 0.05)                  
+    ramp_len = rng.uniform(15, 30)                 
+    trace = np.minimum(t / ramp_len, 1.0) * level + rng.normal(0, noise, T)
+    if rng.random() < 0.3:                        
+        p = rng.integers(40, 160)
+        trace[p:p + 3] += rng.uniform(0.2, 0.4)     
+    return trace
 
 def etch_trace(seed, p_ring):
     base = baseline_trace(seed)
