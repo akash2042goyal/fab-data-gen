@@ -76,6 +76,20 @@ labels = t["labels"]
 
 Trace seeds are not shared with the wafer-map seeds, so a trace and a map are linked by their wafer's parameters, not by one common random seed.
 
+## Baseline classifier
+
+`classify.py` trains a random forest to predict the cause of each wafer from its map, its sensor trace, or both. Results on the 400 default wafers (5-fold cross-validation, mean ± standard deviation across folds):
+
+| Features | Accuracy |
+|---|---|
+| Wafer map only | 0.952 ± 0.020 |
+| Sensor trace only | 0.960 ± 0.022 |
+| Map + trace | 0.970 ± 0.013 |
+
+The three results are within about one standard deviation of each other, so the differences between feature sets are not conclusive. The map-only model's main error is small center clusters being called scratches. The trace-only model occasionally confuses scratch and random-particle wafers, because some healthy-looking traces include small glitches.
+
+These numbers show the causes are separable in this synthetic data, not that real wafers would be as easy: the patterns and trace signatures are simple models, the classes are balanced, and every wafer has exactly one cause. Harder variants (mixed causes, a clean-wafer class, lot and tool effects) are future work.
+
 ## Validation against real data
 
 The generator was compared against a sample of 1,200 real wafers from the public WM-811K dataset (300 each of Edge-Ring, Center, Scratch and Random), resized to 40x40. Pattern parameters were tuned so that both the overall failure rate and the radial failure profile (failure rate by distance from the wafer center) land close to the real wafers.

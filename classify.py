@@ -4,6 +4,7 @@ from sklearn.metrics import confusion_matrix
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
+from sklearn.model_selection import cross_val_score
 
 w = np.load("wafers.npz")
 t = np.load("traces.npz")
@@ -41,6 +42,9 @@ print("traces only:", accuracy_score(labels[test_idx], pred_t))
 print(confusion_matrix(labels[test_idx], pred_t, labels=classes))
 
 both = np.hstack([maps, traces])
+for name, X in [("maps", maps), ("traces", traces), ("both", both)]:
+    scores = cross_val_score(RandomForestClassifier(n_estimators=200, random_state=0), X, labels, cv=5)
+    print(name, np.round(scores.mean(), 3), "+/-", np.round(scores.std(), 3))
 model_b = RandomForestClassifier(n_estimators=200, random_state=0)
 model_b.fit(both[train_idx], labels[train_idx])
 pred_b = model_b.predict(both[test_idx])
