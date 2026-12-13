@@ -64,19 +64,32 @@ def scratch_defects(x, y, mask, seed=42):
     fails = sample_fails(prob, mask, seed)
     return fails, "cmp_scratch", {"slope": slope, "offset": offset, "width": width}
 
-def generate_dataset(n_per_class=100):
+def generate_dataset(n_per_class=100, counts=None):
     x, y, mask = make_wafer()
-    patterns = [random_defects, edge_ring_defects, center_defects, scratch_defects]
-    maps = []
-    labels = []
-    params_list = []
-    for k, pattern in enumerate(patterns):
-        for i in range(n_per_class):
-            fails, label, params = pattern(x, y, mask, seed=k * 1000 + i)
+    patterns = {
+        "random_particles": random_defects,
+        "etch_nonuniformity": edge_ring_defects,
+        "spin_coat_nonuniformity": center_defects,
+        "cmp_scratch": scratch_defects,
+        "none": clean_defects,
+    }
+    if counts is None:   
+        counts = {name: n_per_class for name in list(patterns)[:4]}
+    maps, labels, params_list = [], [], []
+    for name, n in counts.items():
+        k = list(patterns).index(name)       
+        for i in range(n):
+            fails, label, params = patterns[name](x, y, mask, seed=k * 10_000 + i)
             maps.append(fails)
             labels.append(label)
             params_list.append(params)
     return np.stack(maps), labels, mask, params_list
+
+def clean_defects(x, y, mask, seed=42):
+    rng = np.random.default_rng(seed)
+    bg = rng.uniform(0.005, 0.04)                    
+    fails = sample_fails(bg, mask, seed)
+    return fails, "none", {"bg": bg}
 
 if __name__ == "__main__":
     maps, labels, mask, params_list = generate_dataset()

@@ -47,6 +47,8 @@ def make_trace(label, params, seed):
         return scratch_trace(seed, params["offset"])
     if label == "random_particles":
         return random_trace(seed, params["defect_density"])
+    if label == "none":
+        return baseline_trace(seed)
     raise ValueError(f"unknown label: {label}")
 
 if __name__ == "__main__":

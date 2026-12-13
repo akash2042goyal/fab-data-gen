@@ -19,6 +19,7 @@ EXPECTED_KEYS = {
     "etch_nonuniformity": {"inner", "p_ring", "bg"},
     "spin_coat_nonuniformity": {"rad", "p_center", "bg", "cx", "cy"},
     "cmp_scratch": {"slope", "offset", "width"},
+    "none": {"bg"}
 }
 
 def test_shape_and_counts():
@@ -65,3 +66,9 @@ def test_scratch_trace_has_spike():
     i = labels.index("cmp_scratch")
     trace = make_trace(labels[i], params[i], seed=i)
     assert trace.max() > trace.mean() + 2 * trace.std()
+
+def test_counts_option():
+    maps, labels, mask, params = generate_dataset(counts={"none": 20, "cmp_scratch": 3})
+    assert len(labels) == 23
+    assert labels.count("none") == 20
+    assert labels.count("cmp_scratch") == 3
