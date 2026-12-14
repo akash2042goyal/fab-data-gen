@@ -6,3 +6,5 @@ params.json
 data/
 wafers_imbalanced.npz
 params_imbalanced.json
+wafers_fab.npz
+fab_log.json
