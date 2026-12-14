@@ -72,3 +72,8 @@ def test_counts_option():
     assert len(labels) == 23
     assert labels.count("none") == 20
     assert labels.count("cmp_scratch") == 3
+
+def test_clean_yield_range():
+    maps, labels, mask, params = generate_dataset(counts={"none": 50})
+    y = class_yield(maps, labels, mask, "none")
+    assert 0.95 < y < 0.995
