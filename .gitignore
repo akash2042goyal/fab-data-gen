@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 params.json
 data/
+wafers_imbalanced.npz
+params_imbalanced.json
