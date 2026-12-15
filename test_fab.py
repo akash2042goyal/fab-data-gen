@@ -1,4 +1,5 @@
 from fab import make_fab_log, assign_causes
+from fab_dataset import build_fab_dataset
 
 def test_row_count():
     log = make_fab_log()
@@ -22,3 +23,7 @@ def test_etch_only_in_excursion():
         if cause == "etch_nonuniformity":
             assert row["chamber"] == "T1-C2"
             assert 3000 <= row["minutes"] < 6000    
+
+def test_wafers_align_with_log():
+    maps, log, causes, mask, params = build_fab_dataset()
+    assert maps.shape[0] == len(log) == len(causes) == len(params)
