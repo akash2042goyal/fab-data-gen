@@ -1,5 +1,8 @@
+import numpy as np
 from fab import make_fab_log, assign_causes
 from fab_dataset import build_fab_dataset
+from commonality import find_excursion
+from fab import make_fab_log, assign_causes
 
 def test_row_count():
     log = make_fab_log()
@@ -27,3 +30,11 @@ def test_etch_only_in_excursion():
 def test_wafers_align_with_log():
     maps, log, causes, mask, params = build_fab_dataset()
     assert maps.shape[0] == len(log) == len(causes) == len(params)
+
+def test_find_excursion():
+    log = make_fab_log()
+    pred = np.array(assign_causes(log))
+    chamber = np.array([r["chamber"] for r in log])
+    minutes = np.array([r["minutes"] for r in log])
+    flagged, start, end = find_excursion(pred, chamber, minutes)
+    assert flagged == "T1-C2"
