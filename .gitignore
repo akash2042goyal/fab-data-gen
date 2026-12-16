@@ -9,3 +9,7 @@ params_imbalanced.json
 wafers_fab.npz
 fab_log.json
 *.stdf
+fab_log.csv
+LOT000.stdf
+ground_truth.csv
+stdf_out/
