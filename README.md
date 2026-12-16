@@ -146,13 +146,53 @@ The generator was compared against a sample of 1,200 real wafers from the public
 
 This is a calibration to overall failure rate and radial shape, not a proof that the data is realistic. The patterns are simple models, and the process causes are modeling assumptions.
 
+## Fab log, excursion and commonality analysis
+
+`fab.py` builds a fab log of 80 lots with 25 wafers each (2,000 wafers) processed in four chambers (T1-C1, T1-C2, T2-C1, T2-C2). Every wafer has a lot ID, slot, chamber and a time stamp (a new lot every 2 hours, wafers 4 minutes apart).
+
+An **excursion** is injected: between minutes 3000 and 6000, wafers processed in chamber `T1-C2` have an 80% chance of being etch-ring defective. Every other wafer gets a background cause (95% clean, 3% random particles, 1% center cluster, 1% scratch). `fab_dataset.py` then builds one wafer map per log row from that cause.
+
+```bash
+python fab_dataset.py   # writes wafers_fab.npz and fab_log.json (2,000 wafers)
+python find_chamber.py  # trains on the imbalanced set and analyses the fab wafers
+```
+
+`find_chamber.py` trains the feature-based classifier on `wafers_imbalanced.npz` and predicts the cause of every fab wafer, then counts the wafers predicted as etch rings by chamber and by time:
+
+| Chamber | Wafers | Predicted etch rings |
+|---|---|---|
+| T1-C1 | 400 | 0 |
+| T1-C2 | 450 | 101 |
+| T2-C1 | 650 | 0 |
+| T2-C2 | 500 | 0 |
+
+All 101 predicted etch wafers ran in `T1-C2`, and they fall between minutes 4320 and 6480 in 12-hour bins. `commonality.py` contains `find_excursion`, which returns the flagged chamber and the first and last affected time. The detected start is later than the true start (minute 3000) because `T1-C2` happened to run no lots between about minute 3000 and 4320, so the data cannot show when the excursion began, only that it began after the last healthy lot.
+
+**Limits.** This is an easy case: one chamber, one cause and a strong effect, and the classifier recognizes every etch wafer (100% recall and precision on the 101 true wafers). The classifier is trained and evaluated on data from the same generator, so this shows the analysis works on this synthetic data, not that it would work on real fab data. Real excursions are weaker, overlap with other causes and develop gradually. The fab dataset contains wafer maps only (no sensor traces).
+
+## STDF export
+
+`stdf_export.py` writes wafers as STDF V4 test-data files (the standard format used by semiconductor test equipment), using the MIT-licensed [`pystdf4`](https://pypi.org/project/pystdf4/) writer (alpha software; it cannot read files).
+
+```bash
+pip install pystdf4
+python export_all.py   # writes stdf_out/LOT000.stdf ... plus two CSV files
+```
+
+- One STDF file per lot, with records FAR, MIR, a WIR/WRR pair for every wafer, a PIR/PRR pair for every die, and MRR.
+- Every die is a part with its grid position (`X_COORD`, `Y_COORD`), hard bin 1 for a passing die and 2 for a failed die, and the matching failed bit (bit 3) in `PART_FLG`.
+- The processing chamber is **not** stored in the STDF, because STDF holds test results, not process history. `fab_log.csv` has the chamber and start time for each wafer (joined by `lot` and `wafer_id`). `ground_truth.csv` holds the true cause of each wafer, kept separate because a real process log would not say which wafers are defective.
+- Times use a fixed start of 2026-01-01 00:00:00 UTC.
+
+The tests read the files back with a small reader that follows the STDF record layout, and check record counts, that the failed dies in the file match the wafer map exactly, and that the flag byte agrees with the bin. The files have not been opened in a third-party STDF viewer, so treat them as STDF-structured, not as certified.
+
 ## Tests
 
 ```bash
 pytest
 ```
 
-The tests check dataset shapes and counts, that no failures sit outside the wafer, that each class has the right parameter keys, that the class yields stay in range, and that the traces line up with the wafers.
+22 tests check dataset shapes and counts, that no failures sit outside the wafer, parameter keys, per-class yield ranges, the traces, the fab log and the excursion, the alignment of wafers with the log, the commonality function, and the STDF round trip.
 
 ## Files
 
@@ -160,18 +200,19 @@ The tests check dataset shapes and counts, that no failures sit outside the wafe
 - `traces.py`: sensor-trace generator
 - `features.py`: radial and elongation features used by the imbalanced classifier
 - `classify.py`: baseline classifier on maps, traces or both
-- `make_imbalanced.py`: builds the imbalanced dataset
-- `classify_imbalanced.py`: per-class evaluation on the imbalanced dataset
-- `check_dataset.py`: loads the saved dataset and plots one wafer per class
-- `sample_real.py`: samples WM-811K for the comparison (needs the dataset from Kaggle in `data/LSWMD.pkl`)
-- `compare_real.py`: compares synthetic and real WM-811K wafers
-- `test_wafer.py`: tests
+- `make_imbalanced.py`, `classify_imbalanced.py`: imbalanced dataset and its per-class evaluation
+- `fab.py`, `fab_dataset.py`: fab log, excursion and the fab dataset
+- `find_chamber.py`, `commonality.py`: commonality analysis
+- `stdf_export.py`, `export_all.py`: STDF and CSV export
+- `check_dataset.py`: plots one wafer per class
+- `sample_real.py`, `compare_real.py`: sample WM-811K and compare it with the synthetic wafers (needs the dataset from Kaggle in `data/LSWMD.pkl`)
+- `test_wafer.py`, `test_fab.py`, `test_stdf.py`: tests
 
 ## Status
 
-Done: wafer maps, a clean class with a realistic imbalance, per-wafer parameters, sensor traces, baseline classifiers, and validation against WM-811K.
+Done: wafer maps, a clean class with a realistic imbalance, per-wafer parameters, sensor traces, baseline classifiers, validation against WM-811K, a fab log with an injected excursion and a commonality analysis, and an STDF export with round-trip tests.
 
-Planned next: lot, tool and chamber metadata with an injected excursion, and an export to the STDF test-data format.
+Not planned for now: mixed-cause wafers, the other WM-811K defect classes, and comparisons against real fab data.
 
 ## License
 
