@@ -1,0 +1,9 @@
+numpy
+matplotlib
+scikit-learn
+pytest
+pystdf4==0.1.2
+
+# only for the WM-811K comparison (sample_real.py, compare_real.py)
+pandas
+scikit-image

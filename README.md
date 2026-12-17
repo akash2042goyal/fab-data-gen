@@ -27,7 +27,7 @@ The clean class `none` is not in the default set. Add it, or choose any class mi
 ## Quick start
 
 ```bash
-pip install numpy matplotlib scikit-learn pytest
+pip install -r requirements.txt
 python wafer.py          # generates wafers.npz and params.json
 python traces.py         # generates traces.npz
 python check_dataset.py  # prints a summary and shows sample wafers
@@ -189,6 +189,7 @@ The tests read the files back with a small reader that follows the STDF record l
 ## Tests
 
 ```bash
+Run python fab_dataset.py first, because the STDF tests read its output.
 pytest
 ```
 
