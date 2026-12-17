@@ -1,5 +1,7 @@
 # fab-data-gen
 
+![tests](https://github.com/akash2042goyal/fab-data-gen/actions/workflows/tests.yml/badge.svg)
+
 Synthetic semiconductor wafer maps where every defect pattern has a known process cause.
 
 ![Sample wafer maps](samples.png)
