@@ -189,7 +189,7 @@ The tests read the files back with a small reader that follows the STDF record l
 ## Tests
 
 ```bash
-Run python fab_dataset.py first, because the STDF tests read its output.
+python fab_dataset.py   # the STDF tests read its output
 pytest
 ```
 
